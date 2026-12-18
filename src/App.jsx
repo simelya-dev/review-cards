@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 
-// Componente separado para o card ter o próprio estado de "virado"
 function Flashcard({ card, onDelete }) {
   const [isFlipped, setIsFlipped] = useState(false)
 
@@ -11,7 +10,6 @@ function Flashcard({ card, onDelete }) {
         className={`flip-card ${isFlipped ? 'is-flipped' : ''}`}
         onClick={() => setIsFlipped(!isFlipped)}
       >
-        {/* Frente (Pergunta) */}
         <div className="flip-face flip-front">
           <span className="card-label">Pergunta</span>
           <p className="card-text">{card.front}</p>
@@ -19,7 +17,7 @@ function Flashcard({ card, onDelete }) {
           <button
             className="delete-btn"
             onClick={(e) => {
-              e.stopPropagation() // evita virar o card ao clicar no X
+              e.stopPropagation()
               onDelete(card.id)
             }}
             title="Excluir card"
@@ -28,7 +26,6 @@ function Flashcard({ card, onDelete }) {
           </button>
         </div>
 
-        {/* Verso (Resposta) */}
         <div className="flip-face flip-back">
           <span className="card-label">Resposta</span>
           <p className="card-text">{card.back}</p>
@@ -49,6 +46,16 @@ function App() {
     const saved = localStorage.getItem('rc_cards')
     return saved ? JSON.parse(saved) : []
   })
+  const [tasks, setTasks] = useState(() => {
+    const saved = localStorage.getItem('rc_tasks')
+    return saved ? JSON.parse(saved) : []
+  })
+  const [taskText, setTaskText] = useState('')
+  const [taskDate, setTaskDate] = useState(() => {
+    const today = new Date()
+    return today.toISOString().split('T')[0] // formato YYYY-MM-DD
+  })
+  const [calDate, setCalDate] = useState(new Date())
 
   const [currentFolderId, setCurrentFolderId] = useState(null)
   const [newFolderName, setNewFolderName] = useState('')
@@ -63,9 +70,35 @@ function App() {
     localStorage.setItem('rc_cards', JSON.stringify(cards))
   }, [cards])
 
+  useEffect(() => {
+    localStorage.setItem('rc_tasks', JSON.stringify(tasks))
+  }, [tasks])
+
   const currentFolder = folders.find((f) => f.id === currentFolderId)
   const childFolders = folders.filter((f) => f.parentId === currentFolderId)
   const currentCards = cards.filter((c) => c.folderId === currentFolderId)
+
+  // Estatísticas para preencher a tela inicial
+  const rootFoldersCount = folders.filter((f) => f.parentId === null).length
+  const subfoldersCount = folders.filter((f) => f.parentId !== null).length
+  const totalCardsCount = cards.length
+
+  // Montar caminho (breadcrumb) ex: Início / Matemática / Potência
+  function getBreadcrumb() {
+    const path = []
+    let folder = currentFolder
+    while (folder) {
+      path.unshift(folder)
+      folder = folders.find((f) => f.id === folder.parentId)
+    }
+    return path
+  }
+
+  function countItemsInFolder(folderId) {
+    const subCount = folders.filter((f) => f.parentId === folderId).length
+    const cardCount = cards.filter((c) => c.folderId === folderId).length
+    return { subCount, cardCount }
+  }
 
   function handleCreateFolder(e) {
     e.preventDefault()
@@ -94,16 +127,86 @@ function App() {
     setCards(cards.filter((c) => c.id !== cardId))
   }
 
+  function handleDeleteFolder(e, folderId) {
+    e.stopPropagation()
+    setFolders(folders.filter((f) => f.id !== folderId && f.parentId !== folderId))
+    setCards(cards.filter((c) => c.folderId !== folderId))
+  }
+
   function handleBack() {
     if (!currentFolder) return
     setCurrentFolderId(currentFolder.parentId)
   }
 
+  function handleAddTask(e) {
+    e.preventDefault()
+    if (!taskText.trim()) return
+
+    setTasks([
+      ...tasks,
+      {
+        id: Date.now().toString(),
+        text: taskText.trim(),
+        date: taskDate,
+        done: false,
+      },
+    ])
+    setTaskText('')
+  }
+
+  function handleToggleTask(taskId) {
+    setTasks(
+      tasks.map((t) => (t.id === taskId ? { ...t, done: !t.done } : t))
+    )
+  }
+
+  function handleDeleteTask(taskId) {
+    setTasks(tasks.filter((t) => t.id !== taskId))
+  }
+
+  // Helpers do Mini Calendário
+  const year = calDate.getFullYear()
+  const month = calDate.getMonth()
+  const monthName = calDate.toLocaleDateString('pt-BR', {
+    month: 'long',
+    year: 'numeric',
+  })
+  const firstDayOfWeek = new Date(year, month, 1).getDay() // 0 = Dom
+  const daysInMonth = new Date(year, month + 1, 0).getDate()
+  const todayStr = new Date().toISOString().split('T')[0]
+
+  const calendarDays = []
+  for (let i = 0; i < firstDayOfWeek; i++) calendarDays.push(null)
+  for (let d = 1; d <= daysInMonth; d++) calendarDays.push(d)
+
+  function formatDateStr(day) {
+    const m = String(month + 1).padStart(2, '0')
+    const d = String(day).padStart(2, '0')
+    return `${year}-${m}-${d}`
+  }
+
+  function formatShortDate(dateStr) {
+    if (!dateStr) return ''
+    const [, m, d] = dateStr.split('-')
+    return `${d}/${m}`
+  }
+
+  const breadcrumb = getBreadcrumb()
+
   return (
     <div className="page-bg">
-      <main className="container">
-        <header className="header">
-          <h1>{currentFolder ? `📁 ${currentFolder.name}` : 'Review Cards'}</h1>
+      <div className="container">
+        {/* Topo / Header */}
+        <header className="hero">
+          <div className="hero-text">
+            <span className="badge">📚 Seu espaço de revisão</span>
+            <h1>{currentFolder ? currentFolder.name : 'Review Cards'}</h1>
+            <p className="subtitle">
+              {currentFolder
+                ? 'Crie subpastas para organizar tópicos ou adicione flashcards abaixo.'
+                : 'Organize suas matérias, crie subpastas e revise com cards interativos.'}
+            </p>
+          </div>
           {currentFolderId !== null && (
             <button className="btn-secondary" onClick={handleBack}>
               ← Voltar
@@ -111,41 +214,237 @@ function App() {
           )}
         </header>
 
-        <form onSubmit={handleCreateFolder} className="form-row">
-          <input
-            type="text"
-            placeholder={currentFolderId ? 'Nome da subpasta...' : 'Nova matéria / pasta...'}
-            value={newFolderName}
-            onChange={(e) => setNewFolderName(e.target.value)}
-          />
-          <button type="submit" className="btn-primary">
-            + Criar Pasta
-          </button>
-        </form>
+        {/* Navegação (Breadcrumb) */}
+        {currentFolderId !== null && (
+          <nav className="breadcrumb">
+            <button onClick={() => setCurrentFolderId(null)}>Início</button>
+            {breadcrumb.map((item) => (
+              <span key={item.id} className="breadcrumb-item">
+                <span className="sep">/</span>
+                <button onClick={() => setCurrentFolderId(item.id)}>
+                  {item.name}
+                </button>
+              </span>
+            ))}
+          </nav>
+        )}
 
-        <section className="section">
-          <h2>{currentFolderId ? 'Subpastas' : 'Matérias'}</h2>
+        {/* Cards de resumo na tela inicial */}
+        {currentFolderId === null && (
+          <section className="stats-grid">
+            <div className="stat-card">
+              <span className="stat-icon">📘</span>
+              <div>
+                <strong>{rootFoldersCount}</strong>
+                <span>{rootFoldersCount === 1 ? 'Matéria' : 'Matérias'}</span>
+              </div>
+            </div>
+            <div className="stat-card">
+              <span className="stat-icon">📂</span>
+              <div>
+                <strong>{subfoldersCount}</strong>
+                <span>{subfoldersCount === 1 ? 'Subpasta' : 'Subpastas'}</span>
+              </div>
+            </div>
+            <div className="stat-card">
+              <span className="stat-icon">🃏</span>
+              <div>
+                <strong>{totalCardsCount}</strong>
+                <span>{totalCardsCount === 1 ? 'Card criado' : 'Cards criados'}</span>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Painel principal */}
+        <main className="panel">
+          <div className="panel-header">
+            <h2>{currentFolderId ? 'Subpastas' : 'Suas Matérias'}</h2>
+          </div>
+
+          <form onSubmit={handleCreateFolder} className="form-row">
+            <input
+              type="text"
+              placeholder={
+                currentFolderId
+                  ? 'Ex: Potência, Verbos, Orientação a Objetos...'
+                  : 'Ex: Matemática, Java, Inglês...'
+              }
+              value={newFolderName}
+              onChange={(e) => setNewFolderName(e.target.value)}
+            />
+            <button type="submit" className="btn-primary">
+              + Criar {currentFolderId ? 'Subpasta' : 'Matéria'}
+            </button>
+          </form>
+
           {childFolders.length === 0 ? (
-            <p className="muted">Nenhuma pasta aqui ainda.</p>
+            <div className="empty-state">
+              <span>📁</span>
+              <p>Nenhuma {currentFolderId ? 'subpasta' : 'matéria'} criada ainda.</p>
+            </div>
           ) : (
             <div className="folder-grid">
-              {childFolders.map((folder) => (
-                <button
-                  key={folder.id}
-                  className="folder-card"
-                  onClick={() => setCurrentFolderId(folder.id)}
-                >
-                  <span className="folder-icon">📁</span>
-                  <span>{folder.name}</span>
-                </button>
-              ))}
+              {childFolders.map((folder) => {
+                const { subCount, cardCount } = countItemsInFolder(folder.id)
+                return (
+                  <div
+                    key={folder.id}
+                    className="folder-card"
+                    onClick={() => setCurrentFolderId(folder.id)}
+                  >
+                    <div className="folder-top">
+                      <span className="folder-icon">📁</span>
+                      <button
+                        className="folder-delete"
+                        onClick={(e) => handleDeleteFolder(e, folder.id)}
+                        title="Excluir pasta"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                    <strong className="folder-name">{folder.name}</strong>
+                    <span className="folder-meta">
+                      {subCount} {subCount === 1 ? 'subpasta' : 'subpastas'} · {cardCount}{' '}
+                      {cardCount === 1 ? 'card' : 'cards'}
+                    </span>
+                  </div>
+                )
+              })}
             </div>
           )}
-        </section>
+        </main>
 
+        {/* Agendinha + Mini Calendário (só na tela inicial) */}
+        {currentFolderId === null && (
+          <section className="agenda-layout">
+            {/* Coluna Esquerda: Agendinha */}
+            <div className="panel agenda-panel">
+              <div className="panel-header">
+                <h2>Agendinha de Estudos</h2>
+              </div>
+
+              <form onSubmit={handleAddTask} className="task-form">
+                <input
+                  type="text"
+                  placeholder="Ex: Revisar Potência, lista de Java..."
+                  value={taskText}
+                  onChange={(e) => setTaskText(e.target.value)}
+                />
+                <input
+                  type="date"
+                  className="task-date-input"
+                  value={taskDate}
+                  onChange={(e) => setTaskDate(e.target.value)}
+                />
+                <button type="submit" className="btn-primary">
+                  +
+                </button>
+              </form>
+
+              {tasks.length === 0 ? (
+                <div className="empty-state compact">
+                  <p>Nenhuma tarefa agendada ainda.</p>
+                </div>
+              ) : (
+                <ul className="task-list">
+                  {tasks
+                    .slice()
+                    .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+                    .map((task) => (
+                      <li
+                        key={task.id}
+                        className={`task-item ${task.done ? 'is-done' : ''}`}
+                      >
+                        <label className="task-check">
+                          <input
+                            type="checkbox"
+                            checked={task.done}
+                            onChange={() => handleToggleTask(task.id)}
+                          />
+                          <span>{task.text}</span>
+                        </label>
+                        <div className="task-right">
+                          {task.date && (
+                            <span className="task-badge">
+                              {formatShortDate(task.date)}
+                            </span>
+                          )}
+                          <button
+                            className="folder-delete"
+                            onClick={() => handleDeleteTask(task.id)}
+                            title="Remover tarefa"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </div>
+
+            {/* Coluna Direita: Mini Calendário */}
+            <div className="panel calendar-panel">
+              <div className="cal-header">
+                <button
+                  type="button"
+                  className="cal-nav"
+                  onClick={() => setCalDate(new Date(year, month - 1, 1))}
+                >
+                  ‹
+                </button>
+                <span className="cal-title">{monthName}</span>
+                <button
+                  type="button"
+                  className="cal-nav"
+                  onClick={() => setCalDate(new Date(year, month + 1, 1))}
+                >
+                  ›
+                </button>
+              </div>
+
+              <div className="cal-weekdays">
+                {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((d, i) => (
+                  <span key={i}>{d}</span>
+                ))}
+              </div>
+
+              <div className="cal-grid">
+                {calendarDays.map((day, idx) => {
+                  if (!day) return <span key={idx} />
+                  const dateStr = formatDateStr(day)
+                  const isToday = dateStr === todayStr
+                  const isSelected = dateStr === taskDate
+                  const hasTask = tasks.some(
+                    (t) => t.date === dateStr && !t.done
+                  )
+
+                  return (
+                    <button
+                      type="button"
+                      key={idx}
+                      className={`cal-day ${isToday ? 'is-today' : ''} ${
+                        isSelected ? 'is-selected' : ''
+                      }`}
+                      onClick={() => setTaskDate(dateStr)}
+                    >
+                      {day}
+                      {hasTask && <span className="cal-dot" />}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Seção de Cards dentro da pasta */}
         {currentFolderId !== null && (
-          <section className="section">
-            <h2>Cards ({currentCards.length})</h2>
+          <section className="panel">
+            <div className="panel-header">
+              <h2>Flashcards ({currentCards.length})</h2>
+            </div>
 
             <form onSubmit={handleCreateCard} className="card-form">
               <input
@@ -166,7 +465,10 @@ function App() {
             </form>
 
             {currentCards.length === 0 ? (
-              <p className="muted">Adicione seu primeiro card acima para revisar.</p>
+              <div className="empty-state">
+                <span>🃏</span>
+                <p>Adicione seu primeiro card acima para começar a revisar.</p>
+              </div>
             ) : (
               <div className="cards-grid">
                 {currentCards.map((card) => (
@@ -180,7 +482,7 @@ function App() {
             )}
           </section>
         )}
-      </main>
+      </div>
     </div>
   )
 }
