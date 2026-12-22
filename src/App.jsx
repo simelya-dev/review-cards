@@ -1,10 +1,15 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 
+import { supabase } from './supabaseClient'
+import Auth from './Auth'
+
 function Flashcard({ card, onDelete }) {
   const [isFlipped, setIsFlipped] = useState(false)
 
   return (
+
+    
     <div className="flip-scene">
       <div
         className={`flip-card ${isFlipped ? 'is-flipped' : ''}`}
@@ -62,9 +67,27 @@ function App() {
   const [front, setFront] = useState('')
   const [back, setBack] = useState('')
 
+  const [session, setSession] = useState(null)
+  const [authLoading, setAuthLoading] = useState(true)
+
   useEffect(() => {
     localStorage.setItem('rc_folders', JSON.stringify(folders))
   }, [folders])
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session)
+      setAuthLoading(false)
+    })
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setSession(session)
+      }
+    )
+
+    return () => subscription.unsubscribe()
+  }, [])
 
   useEffect(() => {
     localStorage.setItem('rc_cards', JSON.stringify(cards))
@@ -193,25 +216,65 @@ function App() {
 
   const breadcrumb = getBreadcrumb()
 
+  if (authLoading) return null
+
+
+ const user = session?.user ?? null
+const userName = user?.user_metadata?.full_name || user?.email
+const userAvatar = user?.user_metadata?.avatar_url
+
+async function handleGoogleLogin() {
+  await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin },
+  })
+}
+
+async function handleLogout() {
+  await supabase.auth.signOut()
+}
+
   return (
+
+    
     <div className="page-bg">
       <div className="container">
         {/* Topo / Header */}
-        <header className="hero">
-          <div className="hero-text">
-            <span className="badge">📚 Seu espaço de revisão</span>
-            <h1>{currentFolder ? currentFolder.name : 'Review Cards'}</h1>
-            <p className="subtitle">
-              {currentFolder
-                ? 'Crie subpastas para organizar tópicos ou adicione flashcards abaixo.'
-                : 'Organize suas matérias, crie subpastas e revise com cards interativos.'}
-            </p>
+       <header className="top-header">
+          <div>
+            <span className="badge">📚 Review Cards</span>
+            <h1>Review Cards</h1>
           </div>
-          {currentFolderId !== null && (
-            <button className="btn-secondary" onClick={handleBack}>
-              ← Voltar
-            </button>
-          )}
+
+          <div className="account-corner">
+            {user ? (
+              <div className="account-chip">
+                {userAvatar && (
+                  <img
+                    src={userAvatar}
+                    alt={userName}
+                    className="user-avatar"
+                    referrerPolicy="no-referrer"
+                  />
+                )}
+                <button
+                  type="button"
+                  className="btn-link-logout"
+                  onClick={handleLogout}
+                >
+                  Sair
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="btn-login-pill"
+                onClick={handleGoogleLogin}
+              >
+                Entrar
+              </button>
+            )}
+          </div>
         </header>
 
         {/* Navegação (Breadcrumb) */}
@@ -424,9 +487,8 @@ function App() {
                     <button
                       type="button"
                       key={idx}
-                      className={`cal-day ${isToday ? 'is-today' : ''} ${
-                        isSelected ? 'is-selected' : ''
-                      }`}
+                      className={`cal-day ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''
+                        }`}
                       onClick={() => setTaskDate(dateStr)}
                     >
                       {day}

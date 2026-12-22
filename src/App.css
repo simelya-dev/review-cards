@@ -583,3 +583,169 @@ button:active {
     grid-template-columns: 1fr;
   }
 }
+
+/* === Tela de Login === */
+.auth-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  margin-bottom: 0;
+}
+
+.auth-card h1 {
+  margin: 0.25rem 0 0;
+  font-size: 1.6rem;
+  color: #153152;
+}
+
+.btn-google {
+  margin-top: 1.5rem;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.8rem 1.2rem;
+  border-radius: 10px;
+  border: 1.5px solid #bdd7ee;
+  background-color: #ffffff;
+  color: #1e3a5f;
+  font-size: 0.96rem;
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(30, 58, 95, 0.06);
+}
+
+.btn-google:hover {
+  background-color: #f0f7fd;
+  border-color: #7ab3e0;
+}
+
+.google-g {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e8f1fb;
+  color: #4285f4;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.auth-message {
+  margin: 0.9rem 0 0;
+  font-size: 0.88rem;
+  color: #b45309;
+  font-weight: 500;
+}
+
+.user-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1rem;
+  margin-bottom: 1.25rem;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #d5e6f5;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(30, 58, 95, 0.05);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #bdd7ee;
+}
+
+.user-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #153152;
+}
+
+.btn-logout {
+  padding: 0.4rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #bdd7ee;
+  background: #ffffff;
+  color: #1e3a5f;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-logout:hover {
+  background: #f0f7fd;
+  border-color: #7ab3e0;
+}
+
+.account-corner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.65rem 0.25rem 0.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #d5e6f5;
+}
+
+.btn-login-pill {
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  border: 1px solid #bdd7ee;
+  background: rgba(255, 255, 255, 0.9);
+  color: #153152;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-login-pill:hover {
+  background: #f0f7fd;
+  border-color: #7ab3e0;
+}
+
+.btn-link-logout {
+  background: transparent;
+  border: none;
+  color: #4a6b8a;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.15rem 0.25rem;
+}
+
+.btn-link-logout:hover {
+  color: #153152;
+}
+
+.top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
