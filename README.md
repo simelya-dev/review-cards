@@ -1,16 +1,36 @@
-# React + Vite
+# 📚 Review Cards
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Um app de flashcards direto ao ponto, feito para quem precisa revisar rápido antes de uma prova — sem questionários longos de onboarding, sem configuração burocrática e sem travar no primeiro acesso.
 
-Currently, two official plugins are available:
+> 🔗 **Demo:** [Acesse o Review Cards na Vercel](https://review-cards-mu.vercel.app/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## 💡 Motivação
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+A ideia do projeto nasceu de dois objetivos bem claros:
 
-## Expanding the Oxlint configuration
+1. **Explorar novas ferramentas na prática:** queria sair da minha stack habitual e testar um fluxo moderno com **React**, **Vite**, **Supabase** (Auth com Google OAuth) e deploy contínuo na **Vercel**.
+2. **Resolver um problema real de estudo:** quando você tem uma prova em uma hora e só quer fazer uma revisão rápida, a maioria dos apps desanima pedindo mil perguntas sobre perfil, metas diárias e configurações antes de mostrar um único card. O **Review Cards** foi pensado para você abrir o site e já começar a revisar — inclusive no modo visitante, sem precisar criar conta logo de cara.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+---
+
+## ✨ Funcionalidades
+
+- **Acesso sem fricção (Modo Visitante):** use o app imediatamente com dados salvos no navegador (`localStorage`), sem obrigação de login prévio.
+- **Autenticação com Google (Supabase Auth):** botão compacto no topo para entrar com sua conta Google quando quiser (primeiro acesso cria a conta automaticamente).
+- **Organização por matérias/pastas:** separe seus decks de revisão de forma simples e visual.
+- **Flashcards com efeito flip 3D:** clique para virar o card e testar sua memória de forma rápida.
+- **Mini agenda e calendário:** acompanhe tarefas e datas de prova no mesmo lugar.
+- **Exclusão de conta (privacidade):** remoção segura do usuário via função RPC no Supabase (`SECURITY DEFINER`) *(em implementação / disponível conforme seu deploy)*.
+
+---
+
+## 🛠️ Tecnologias Utilizadas
+
+| Camada | Tecnologia |
+| :--- | :--- |
+| **Front-end** | React, Vite, JavaScript (ES6+), CSS customizado |
+| **Autenticação / Backend** | Supabase (`@supabase/supabase-js`, Google OAuth) |
+| **Deploy & Hosting** | Vercel (CI/CD integrado ao GitHub) |
+| **Controle de Versão** | Git & GitHub |
