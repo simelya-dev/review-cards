@@ -6,10 +6,9 @@ import Auth from './Auth'
 
 function Flashcard({ card, onDelete }) {
   const [isFlipped, setIsFlipped] = useState(false)
-
   return (
 
-    
+
     <div className="flip-scene">
       <div
         className={`flip-card ${isFlipped ? 'is-flipped' : ''}`}
@@ -58,7 +57,7 @@ function App() {
   const [taskText, setTaskText] = useState('')
   const [taskDate, setTaskDate] = useState(() => {
     const today = new Date()
-    return today.toISOString().split('T')[0] // formato YYYY-MM-DD
+    return today.toISOString().split('T')[0] 
   })
   const [calDate, setCalDate] = useState(new Date())
 
@@ -69,6 +68,8 @@ function App() {
 
   const [session, setSession] = useState(null)
   const [authLoading, setAuthLoading] = useState(true)
+   const [menuOpen, setMenuOpen] = useState(false)
+
 
   useEffect(() => {
     localStorage.setItem('rc_folders', JSON.stringify(folders))
@@ -219,28 +220,47 @@ function App() {
   if (authLoading) return null
 
 
- const user = session?.user ?? null
-const userName = user?.user_metadata?.full_name || user?.email
-const userAvatar = user?.user_metadata?.avatar_url
+  const user = session?.user ?? null
+  const userName = user?.user_metadata?.full_name || user?.email
+  const userAvatar = user?.user_metadata?.avatar_url
 
-async function handleGoogleLogin() {
+ async function handleGoogleLogin() {
   await supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: window.location.origin },
+    options: {
+      redirectTo: window.location.origin,
+    },
   })
 }
 
-async function handleLogout() {
+  async function handleLogout() {
+    await supabase.auth.signOut()
+  }
+
+  async function handleDeleteAccount() {
+  const confirmed = window.confirm(
+    'Tem certeza que deseja excluir sua conta? Essa ação não pode ser desfeita.'
+  )
+  if (!confirmed) return
+
+  const { error } = await supabase.rpc('delete_user')
+
+  if (error) {
+    alert('Não foi possível excluir a conta. Tente novamente.')
+    return
+  }
+
+  setMenuOpen(false)
   await supabase.auth.signOut()
 }
 
   return (
 
-    
+
     <div className="page-bg">
       <div className="container">
         {/* Topo / Header */}
-       <header className="top-header">
+        <header className="top-header">
           <div>
             <span className="badge">📚 Review Cards</span>
             <h1>Review Cards</h1>
@@ -248,22 +268,47 @@ async function handleLogout() {
 
           <div className="account-corner">
             {user ? (
-              <div className="account-chip">
-                {userAvatar && (
-                  <img
-                    src={userAvatar}
-                    alt={userName}
-                    className="user-avatar"
-                    referrerPolicy="no-referrer"
-                  />
-                )}
+              <div className="account-menu-wrapper">
                 <button
                   type="button"
-                  className="btn-link-logout"
-                  onClick={handleLogout}
+                  className="account-chip"
+                  onClick={() => setMenuOpen((prev) => !prev)}
+                  aria-expanded={menuOpen}
+                  aria-label="Menu da conta"
                 >
-                  Sair
+                  {userAvatar && (
+                    <img
+                      src={userAvatar}
+                      alt={userName}
+                      className="user-avatar"
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
+                  <span className="account-chip-label">{userName}</span>
                 </button>
+
+                {menuOpen && (
+                  <div className="account-dropdown">
+                    <button
+                      type="button"
+                      className="dropdown-item"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        handleLogout()
+                      }}
+                    >
+                      Sair
+                    </button>
+                    <hr className="dropdown-divider" />
+                    <button
+                      type="button"
+                      className="dropdown-item dropdown-danger"
+                      onClick={handleDeleteAccount}
+                    >
+                      Excluir conta
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               <button

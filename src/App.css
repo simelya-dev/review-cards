@@ -749,3 +749,77 @@ button:active {
   gap: 1rem;
   margin-bottom: 1.5rem;
 }
+
+.account-menu-wrapper {
+  position: relative;
+}
+
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #d5e6f5;
+  cursor: pointer;
+}
+
+.account-chip:hover {
+  background: #f0f7fd;
+  border-color: #7ab3e0;
+}
+
+.account-chip-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #153152;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 170px;
+  background: #ffffff;
+  border: 1px solid #d5e6f5;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(21, 49, 82, 0.12);
+  padding: 0.35rem;
+  z-index: 50;
+}
+
+.dropdown-item {
+  width: 100%;
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #1e3a5f;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background: #f0f7fd;
+}
+
+.dropdown-divider {
+  border: none;
+  border-top: 1px solid #e6eff8;
+  margin: 0.3rem 0;
+}
+
+.dropdown-danger {
+  color: #b91c1c;
+}
+
+.dropdown-danger:hover {
+  background: #fef2f2;
+}
