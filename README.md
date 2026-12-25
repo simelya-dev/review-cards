@@ -1,4 +1,4 @@
-# 📚 Review Cards
+# Review Cards
 
 Aplicação web SPA (Single Page Application) de flashcards focada em revisão rápida pré-prova, sem fricção de onboarding. Construída com **React**, **Vite** e **Supabase**, com deploy contínuo na **Vercel**.
 
@@ -6,7 +6,7 @@ Aplicação web SPA (Single Page Application) de flashcards focada em revisão r
 
 ---
 
-## 🎯 Objetivo & Decisões de Arquitetura
+## Objetivo & Decisões de Arquitetura
 
 O projeto foi desenhado para atender a dois objetivos principais:
 1. **Praticidade de UX:** permitir que o usuário abra o site e comece a revisar imediatamente (modo visitante via `localStorage`), evitando formulários burocráticos de perfil ou login obrigatório na entrada.
@@ -14,7 +14,7 @@ O projeto foi desenhado para atender a dois objetivos principais:
 
 ---
 
-## 🛠️ Stack Tecnológica
+## Stack Tecnológica
 
 | Camada | Tecnologia | Uso no Projeto |
 | :--- | :--- | :--- |
@@ -26,7 +26,7 @@ O projeto foi desenhado para atender a dois objetivos principais:
 
 ---
 
-## 🏗️ Detalhes Técnicos Implementados
+## Detalhes Técnicos Implementados
 
 ### 1. Fluxo de Autenticação (Google OAuth + Redirecionamento Dinâmico)
 - A autenticação utiliza `supabase.auth.signInWithOAuth` com o provedor Google.
@@ -53,7 +53,7 @@ Para resolver isso respeitando o princípio do menor privilégio e a privacidade
 
 ---
 
-## 🚀 Como executar localmente
+## Como executar localmente
 
 ```bash
 # 1. Clone o repositório
